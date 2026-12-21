@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <title>{{ "Create account" if mode == "register" else "Sign in" }} · MyBudget</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body class="auth-page">
+  <main class="auth-layout">
+    <section class="auth-intro">
+      <a class="brand" href="/"><span class="brand-mark">₹</span><span>MyBudget</span></a>
+      <div>
+        <p class="eyebrow">MONEY, MADE CLEAR</p>
+        <h1>A calmer way to stay on top of your spending.</h1>
+        <p class="auth-copy">Track daily expenses, understand your habits, and make your monthly budget work for you.</p>
+      </div>
+      <div class="auth-foot">Private by default. Your account data stays yours.</div>
+    </section>
+    <section class="auth-card">
+      <div class="auth-mobile-brand"><span class="brand-mark">₹</span> MyBudget</div>
+      <p class="eyebrow">{{ "GET STARTED" if mode == "register" else "WELCOME BACK" }}</p>
+      <h2>{{ "Create your account" if mode == "register" else "Sign in to MyBudget" }}</h2>
+      <p class="muted">{{ "Start with a clear picture of your finances." if mode == "register" else "Your spending dashboard is ready." }}</p>
+      {% if error %}<div class="form-error" role="alert">{{ error }}</div>{% endif %}
+      <form method="post" action="{{ url_for('register' if mode == 'register' else 'login') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if mode == "register" %}
+        <label>Username<input name="username" minlength="3" maxlength="40" autocomplete="username" required></label>
+        <label>Email address<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
+        {% else %}
+        <label>Username<input name="username" autocomplete="username" required></label>
+        {% endif %}
+        <label>Password<input name="password" type="password" minlength="{{ 10 if mode == 'register' else 1 }}" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" required></label>
+        <button class="button button-primary button-wide" type="submit">{{ "Create account" if mode == "register" else "Sign in" }}</button>
+      </form>
+      <p class="auth-switch">
+        {{ "Already have an account?" if mode == "register" else "New to MyBudget?" }}
+        <a href="{{ url_for('login' if mode == 'register' else 'register') }}">{{ "Sign in" if mode == "register" else "Create an account" }}</a>
+      </p>
+    </section>
+  </main>
+</body>
+</html>
