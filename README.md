@@ -1,4 +1,3 @@
-````markdown
 # MyBudget — Personal Expense Tracker
 
 MyBudget is a real-time personal finance web app built with Flask. Create an account, record and organize expenses, set a monthly budget, and see your spending update across the dashboard. The interface is responsive and uses Indian rupees (INR).
@@ -63,4 +62,5 @@ python -m unittest discover -s tests -v
 ## Security note
 
 Older public Git history contained database and email credentials. They have been rotated, but their old values may remain visible in earlier commits; history was not rewritten. Never add database credentials, mail credentials, Flask secret keys, or AI API keys to Git.
-````
+<<<<<<< devendarponnam1-canvas-extension
+=======
