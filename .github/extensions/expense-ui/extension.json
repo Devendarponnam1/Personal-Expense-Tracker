@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "initialization": "module",
+  "canvases": [
+    {
+      "id": "expense-ui",
+      "displayName": "Expense Tracker Dashboard",
+      "description": "Interactive expense dashboard with spending insights and an add-expense workflow.",
+      "actions": [
+        {
+          "name": "get_summary",
+          "description": "Get the current dashboard spending summary."
+        },
+        {
+          "name": "reset_demo",
+          "description": "Reset the canvas to the default sample expense data."
+        }
+      ]
+    }
+  ]
+}

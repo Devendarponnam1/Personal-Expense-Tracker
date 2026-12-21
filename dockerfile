@@ -1,16 +1,12 @@
-FROM python:3.6.5-alpine
-WORKDIR /app
-ADD . /app
+FROM python:3.12-slim
 
-RUN set -e; \
-        apk add --no-cache --virtual .build-deps \
-                gcc \
-                libc-dev \
-                linux-headers \
-                mariadb-dev \
-                python3-dev \
-                postgresql-dev \
-        ;
-COPY requirements.txt /app
-RUN pip install -r requirements.txt
-CMD ["python","app.py"]
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY . .
+
+EXPOSE 10000
+CMD ["gunicorn", "--bind", "0.0.0.0:10000", "app:app"]

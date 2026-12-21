@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>Dashboard · MyBudget</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body data-username="{{ user.username }}">
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="/dashboard"><span class="brand-mark">₹</span><span>MyBudget</span></a>
+      <p class="nav-caption">WORKSPACE</p>
+      <nav class="nav-list" aria-label="Main navigation">
+        <a class="nav-link active" href="#overview" data-section="overview"><span class="nav-icon">⌂</span>Overview</a>
+        <a class="nav-link" href="#transactions" data-section="transactions"><span class="nav-icon">▤</span>Transactions</a>
+        <a class="nav-link" href="#insights" data-section="insights"><span class="nav-icon">✳</span>AI insights</a>
+      </nav>
+      <div class="sidebar-note">
+        <span class="note-icon">✦</span>
+        <strong>Small steps add up.</strong>
+        <p>Every expense you track gives you a clearer picture.</p>
+      </div>
+      <div class="sidebar-user">
+        <div class="user-avatar" id="userAvatar">U</div>
+        <div class="user-info"><strong>{{ user.username }}</strong><span>Personal account</span></div>
+        <form method="post" action="{{ url_for('logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="icon-button logout-button" type="submit" aria-label="Sign out" title="Sign out">↗</button>
+        </form>
+      </div>
+    </aside>
+    <main class="main-content" id="overview">
+      <header class="topbar">
+        <div class="page-title">
+          <button class="icon-button mobile-menu" id="menuToggle" aria-label="Toggle menu">☰</button>
+          <div><p class="eyebrow" id="todayLabel">YOUR MONEY, IN FOCUS</p><h1>Overview</h1></div>
+        </div>
+        <div class="topbar-actions">
+          <span class="live-status"><span class="live-dot"></span><span id="syncStatus">Live updates on</span></span>
+          <button class="button button-primary" id="addExpenseButton"><span>＋</span> Add expense</button>
+        </div>
+      </header>
+
+      <section class="welcome-row">
+        <div><h2>Good day, {{ user.username }} <span class="wave">✦</span></h2><p class="muted">Here’s how your money is moving.</p></div>
+        <div class="period-picker" role="group" aria-label="Report period">
+          <button class="period-button" data-period="today">Today</button>
+          <button class="period-button active" data-period="month">This month</button>
+          <button class="period-button" data-period="year">This year</button>
+        </div>
+      </section>
+
+      <section class="summary-grid" aria-label="Spending summary">
+        <article class="summary-card summary-primary">
+          <div class="summary-top"><span class="summary-label">Total spent</span><span class="summary-icon">↗</span></div>
+          <strong class="summary-number" id="totalSpent">₹0</strong>
+          <span class="summary-foot" id="expenseCount">0 transactions this month</span>
+        </article>
+        <article class="summary-card">
+          <div class="summary-top"><span class="summary-label">Monthly budget</span><button class="text-button" id="editBudgetButton">Edit budget</button></div>
+          <strong class="summary-number" id="monthlyBudget">₹0</strong>
+          <span class="summary-foot">Your monthly spending target</span>
+        </article>
+        <article class="summary-card">
+          <div class="summary-top"><span class="summary-label">Budget remaining</span><span class="summary-icon icon-soft">◷</span></div>
+          <strong class="summary-number" id="remaining">₹0</strong>
+          <span class="summary-foot" id="budgetMessage">Available to spend this month</span>
+        </article>
+      </section>
+
+      <section class="content-grid">
+        <article class="panel spending-panel">
+          <div class="panel-heading">
+            <div><h3>Spending activity</h3><p class="muted">Your daily expenses over the last 7 days</p></div>
+            <span class="chart-unit">INR</span>
+          </div>
+          <div class="chart-area" id="weeklyChart" aria-label="Daily spending chart"></div>
+        </article>
+        <article class="panel category-panel">
+          <div class="panel-heading"><div><h3>Spending by category</h3><p class="muted" id="categorySubtitle">This month</p></div></div>
+          <div class="category-content">
+            <div class="donut-wrap"><div class="donut" id="categoryDonut"><div class="donut-center"><strong id="categoryTotal">₹0</strong><span>Total</span></div></div></div>
+            <div class="category-legend" id="categoryLegend"></div>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel transactions-panel" id="transactions">
+        <div class="panel-heading transaction-heading">
+          <div><h3>Recent transactions</h3><p class="muted">Your latest spending, synced as it happens</p></div>
+          <div class="transaction-tools">
+            <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="Search expenses" aria-label="Search expenses"></label>
+            <button class="button button-light" id="exportButton">↓ <span>Export</span></button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th>PAYMENT</th><th class="align-right">AMOUNT</th><th><span class="sr-only">Actions</span></th></tr></thead>
+            <tbody id="expenseRows"></tbody>
+          </table>
+          <div class="empty-state" id="emptyState" hidden><div class="empty-icon">₹</div><strong>No expenses yet</strong><p>Add your first expense to start seeing where your money goes.</p><button class="button button-primary" id="emptyAddButton">Add your first expense</button></div>
+        </div>
+      </section>
+
+      <section class="panel assistant-panel" id="insights">
+        <div class="assistant-intro">
+          <div class="assistant-icon">✦</div>
+          <div><p class="eyebrow">YOUR PERSONAL MONEY ASSISTANT</p><h3>Ask about your spending</h3><p class="muted">Get a thoughtful answer based on your current-month transactions.</p></div>
+        </div>
+        <div class="privacy-note">When you ask, your question and current-month spending summary are sent to OpenAI using the server’s configured API key. They are not sent until you submit a question.</div>
+        <form id="assistantForm" class="assistant-form">
+          <input id="assistantQuestion" maxlength="500" placeholder="e.g. Which category is using most of my budget?" aria-label="Ask your spending assistant" required>
+          <button class="button button-dark" type="submit" id="askAssistantButton">Ask AI <span>→</span></button>
+        </form>
+        <div class="assistant-answer" id="assistantAnswer" hidden aria-live="polite"></div>
+      </section>
+      <footer class="app-footer"><span>MyBudget · Personal finance, with clarity</span><span id="lastUpdated">Connecting to live data…</span></footer>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="expenseModal" hidden>
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="expenseModalTitle">
+      <div class="modal-heading"><div><p class="eyebrow">TRANSACTION DETAILS</p><h2 id="expenseModalTitle">Add expense</h2></div><button class="icon-button close-modal" data-close-modal aria-label="Close dialog">×</button></div>
+      <form id="expenseForm">
+        <label>Expense name<input name="name" maxlength="100" placeholder="e.g. Weekly groceries" required></label>
+        <div class="form-row">
+          <label>Amount (₹)<input name="amount" type="number" min="0.01" step="0.01" placeholder="0.00" required></label>
+          <label>Date and time<input name="spent_at" type="datetime-local" required></label>
+        </div>
+        <div class="form-row">
+          <label>Category<select name="category"><option>Food</option><option>Entertainment</option><option>Business</option><option>Rent</option><option>EMI</option><option>Other</option></select></label>
+          <label>Payment method<select name="payment_mode"><option>Cash</option><option>Debit card</option><option>Credit card</option><option>ePayment</option><option>Online banking</option></select></label>
+        </div>
+        <div class="modal-actions"><button class="button button-light" type="button" data-close-modal>Cancel</button><button class="button button-primary" type="submit" id="saveExpenseButton">Save expense</button></div>
+      </form>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="budgetModal" hidden>
+    <section class="modal-card modal-small" role="dialog" aria-modal="true" aria-labelledby="budgetModalTitle">
+      <div class="modal-heading"><div><p class="eyebrow">YOUR MONTHLY PLAN</p><h2 id="budgetModalTitle">Set a budget</h2></div><button class="icon-button close-modal" data-close-modal aria-label="Close dialog">×</button></div>
+      <form id="budgetForm"><label>Monthly budget (₹)<input name="monthly_budget" type="number" min="0.01" step="0.01" required></label><div class="modal-actions"><button class="button button-light" type="button" data-close-modal>Cancel</button><button class="button button-primary" type="submit">Save budget</button></div></form>
+    </section>
+  </div>
+  <div class="toast-region" id="toastRegion" aria-live="polite"></div>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
